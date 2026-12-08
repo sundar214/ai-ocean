@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Environment
+.env
+backend/.env
+frontend/.env
+
+# Uploads & temp
+backend/uploads/*
+!backend/uploads/.gitkeep
+runs/
+*.pt.tmp
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Large raw datasets (already stored locally)
+datasets/

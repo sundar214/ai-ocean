@@ -1,0 +1,107 @@
+{
+  "model_version": "mobilenetv3-coral-v1.0",
+  "architecture": "MobileNetV3-Small",
+  "dataset": "NOAA-ESD-CORAL-Bleaching v1",
+  "class_names": [
+    "CORAL",
+    "CORAL_BL"
+  ],
+  "img_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "splits": {
+    "train": 6198,
+    "val": 1094,
+    "test": 1565
+  },
+  "best_val_acc": 0.8885,
+  "test_accuracy": 0.8997,
+  "test_weighted_f1": 0.899,
+  "confusion_matrix": [
+    [
+      914,
+      60
+    ],
+    [
+      97,
+      494
+    ]
+  ],
+  "classification_report": {
+    "CORAL": {
+      "precision": 0.904055390702275,
+      "recall": 0.9383983572895277,
+      "f1-score": 0.9209068010075567,
+      "support": 974.0
+    },
+    "CORAL_BL": {
+      "precision": 0.8916967509025271,
+      "recall": 0.8358714043993232,
+      "f1-score": 0.862882096069869,
+      "support": 591.0
+    },
+    "accuracy": 0.8996805111821087,
+    "macro avg": {
+      "precision": 0.8978760708024011,
+      "recall": 0.8871348808444255,
+      "f1-score": 0.8918944485387128,
+      "support": 1565.0
+    },
+    "weighted avg": {
+      "precision": 0.8993883260878016,
+      "recall": 0.8996805111821087,
+      "f1-score": 0.8989945961397142,
+      "support": 1565.0
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.3757,
+      "train_acc": 0.8356,
+      "val_loss": 0.3731,
+      "val_acc": 0.8455,
+      "duration_sec": 105.3
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.2857,
+      "train_acc": 0.8874,
+      "val_loss": 0.3343,
+      "val_acc": 0.8711,
+      "duration_sec": 111.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.2513,
+      "train_acc": 0.899,
+      "val_loss": 0.3241,
+      "val_acc": 0.8775,
+      "duration_sec": 132.4
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.2323,
+      "train_acc": 0.904,
+      "val_loss": 0.313,
+      "val_acc": 0.8757,
+      "duration_sec": 123.1
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.2042,
+      "train_acc": 0.9197,
+      "val_loss": 0.3086,
+      "val_acc": 0.8885,
+      "duration_sec": 99.3
+    }
+  ]
+}

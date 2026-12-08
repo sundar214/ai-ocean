@@ -1,0 +1,84 @@
+{
+  "model_version": "rf-glodap-v1.0",
+  "dataset": "GLODAPv2.2023_Indian_Ocean.csv",
+  "split_strategy": "GroupShuffleSplit by G2cruise (80/20)",
+  "features": [
+    "G2temperature",
+    "G2salinity",
+    "G2depth",
+    "G2latitude",
+    "G2longitude"
+  ],
+  "targets": [
+    "G2oxygen",
+    "G2nitrate",
+    "G2phosphate",
+    "G2phtsinsitutp"
+  ],
+  "target_metadata": {
+    "G2oxygen": {
+      "name": "Dissolved Oxygen",
+      "unit": "\u00b5mol/kg",
+      "short": "oxygen"
+    },
+    "G2nitrate": {
+      "name": "Nitrate",
+      "unit": "\u00b5mol/kg",
+      "short": "nitrate"
+    },
+    "G2phosphate": {
+      "name": "Phosphate",
+      "unit": "\u00b5mol/kg",
+      "short": "phosphate"
+    },
+    "G2phtsinsitutp": {
+      "name": "pH (in situ, total scale)",
+      "unit": "pH units",
+      "short": "ph"
+    }
+  },
+  "feature_bounds": {
+    "G2temperature": {
+      "min": -2.0532,
+      "max": 32.68,
+      "p01": -1.8134599999999998,
+      "p99": 28.347,
+      "mean": 5.802492467611839,
+      "std": 7.101080558898389
+    },
+    "G2salinity": {
+      "min": 30.998,
+      "max": 40.613,
+      "p01": 33.629,
+      "p99": 35.996179999999995,
+      "mean": 34.71099586808492,
+      "std": 0.5152505742026643
+    },
+    "G2depth": {
+      "min": 0.0,
+      "max": 6500.0,
+      "p01": 4.0,
+      "p99": 4981.0,
+      "mean": 1259.9646576278265,
+      "std": 1342.7831228066905
+    },
+    "G2latitude": {
+      "min": -69.207,
+      "max": 37.692,
+      "p01": -67.496,
+      "p99": 19.833,
+      "mean": -34.43560904996781,
+      "std": 24.577723893722133
+    },
+    "G2longitude": {
+      "min": 8.092,
+      "max": 174.02,
+      "p01": 29.286,
+      "p99": 150.55,
+      "mean": 88.04662228879033,
+      "std": 35.32658278544641
+    }
+  },
+  "uncertainty_method": "Random Forest tree-ensemble standard deviation (95% interval = mean \u00b1 1.96 * std across 120 trees)",
+  "scientific_note": "Predictions are statistical estimates from historical GLODAPv2.2023 Indian Ocean cruise observations, not direct live sensor readings."
+}

@@ -1,0 +1,139 @@
+{
+  "model_version": "mobilenetv3-damage-v1.0",
+  "architecture": "MobileNetV3-Small (Image-Level Classification)",
+  "dataset": "reef_support/bleaching + reef_support/images",
+  "task_type": "image_classification",
+  "limitation_note": "The reef_support/bleaching dataset provides image-level condition annotations (evidence='image') without pixel segmentation masks or bounding boxes. This model performs image-level damage classification, not pixel-level localization.",
+  "class_names": [
+    "BLEACHED",
+    "HEALTHY",
+    "NON_CORAL",
+    "UNHEALTHY"
+  ],
+  "img_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "splits": {
+    "train": 6841,
+    "validation": 3095,
+    "test": 3102
+  },
+  "best_val_acc": 0.7764,
+  "test_accuracy": 0.756,
+  "test_weighted_f1": 0.7589,
+  "confusion_matrix": [
+    [
+      572,
+      262,
+      6,
+      32
+    ],
+    [
+      247,
+      1609,
+      25,
+      59
+    ],
+    [
+      0,
+      1,
+      2,
+      0
+    ],
+    [
+      76,
+      49,
+      0,
+      162
+    ]
+  ],
+  "classification_report": {
+    "BLEACHED": {
+      "precision": 0.6391061452513966,
+      "recall": 0.6559633027522935,
+      "f1-score": 0.6474250141482739,
+      "support": 872.0
+    },
+    "HEALTHY": {
+      "precision": 0.8375845913586674,
+      "recall": 0.8293814432989691,
+      "f1-score": 0.8334628334628335,
+      "support": 1940.0
+    },
+    "NON_CORAL": {
+      "precision": 0.06060606060606061,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.1111111111111111,
+      "support": 3.0
+    },
+    "UNHEALTHY": {
+      "precision": 0.6403162055335968,
+      "recall": 0.5644599303135889,
+      "f1-score": 0.6,
+      "support": 287.0
+    },
+    "accuracy": 0.7559638942617666,
+    "macro avg": {
+      "precision": 0.5444032506874303,
+      "recall": 0.6791178357578795,
+      "f1-score": 0.5479997396805546,
+      "support": 3102.0
+    },
+    "weighted avg": {
+      "precision": 0.7627876321937437,
+      "recall": 0.7559638942617666,
+      "f1-score": 0.7588671317177708,
+      "support": 3102.0
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.6992,
+      "train_acc": 0.7411,
+      "val_loss": 0.571,
+      "val_acc": 0.7583,
+      "duration_sec": 106.7
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.4259,
+      "train_acc": 0.8281,
+      "val_loss": 0.5578,
+      "val_acc": 0.7712,
+      "duration_sec": 116.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.3361,
+      "train_acc": 0.8676,
+      "val_loss": 0.5914,
+      "val_acc": 0.758,
+      "duration_sec": 96.7
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.3001,
+      "train_acc": 0.8778,
+      "val_loss": 0.5424,
+      "val_acc": 0.7719,
+      "duration_sec": 110.6
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.2664,
+      "train_acc": 0.8958,
+      "val_loss": 0.5452,
+      "val_acc": 0.7764,
+      "duration_sec": 103.9
+    }
+  ]
+}

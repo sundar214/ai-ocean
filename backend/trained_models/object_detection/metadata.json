@@ -1,0 +1,34 @@
+{
+  "model_version": "yolov8n-trashcan-v1.0",
+  "architecture": "YOLOv8n",
+  "dataset": "TrashCAN 1.0 (material_version)",
+  "class_names": [
+    "rov",
+    "plant",
+    "animal_fish",
+    "animal_starfish",
+    "animal_shells",
+    "animal_crab",
+    "animal_eel",
+    "animal_etc",
+    "trash_etc",
+    "trash_fabric",
+    "trash_fishing_gear",
+    "trash_metal",
+    "trash_paper",
+    "trash_plastic",
+    "trash_rubber",
+    "trash_wood"
+  ],
+  "num_classes": 16,
+  "imgsz": 416,
+  "epochs": 8,
+  "train_fraction": 0.25,
+  "metrics": {
+    "map50": 0.354,
+    "map50_95": 0.22,
+    "precision": 0.5363,
+    "recall": 0.3407
+  },
+  "weights_file": "best.pt"
+}
