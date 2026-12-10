@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Download, Loader2, ScanSearch, AlertCircle } from 'lucide-react'
 import ImageDropzone from '../components/ImageDropzone'
 import { oceanApi } from '../services/api'
 
@@ -42,16 +41,16 @@ export default function DetectionPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-navy-900">Underwater Object Detection</h1>
-        <p className="text-sm text-slate-500 mt-0.5">
+    <div className="page-frame space-y-6">
+      <header className="page-heading">
+        <h1 className="page-title">Underwater Object Detection</h1>
+        <p className="page-description">
           Detect marine organisms, ROVs, and underwater debris using YOLOv8 trained on TrashCAN 1.0.
         </p>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(280px,0.85fr)_minmax(0,1.6fr)]">
+        <section className="surface-panel space-y-5">
           <ImageDropzone
             onFileSelect={handleFileSelect}
             selectedFile={file}
@@ -60,9 +59,9 @@ export default function DetectionPage() {
           />
 
           <div>
-            <div className="flex justify-between text-xs font-medium text-slate-600 mb-1">
+            <div className="mb-2 flex justify-between text-sm font-medium text-slate-700">
               <span>Confidence Threshold</span>
-              <span>{(conf * 100).toFixed(0)}%</span>
+              <span className="font-semibold tabular-nums text-teal-900">{(conf * 100).toFixed(0)}%</span>
             </div>
             <input
               type="range"
@@ -71,13 +70,13 @@ export default function DetectionPage() {
               step="0.05"
               value={conf}
               onChange={(e) => setConf(parseFloat(e.target.value))}
-              className="w-full accent-sky-600"
+              aria-label="Confidence threshold"
+              className="w-full accent-teal-800"
             />
           </div>
 
           {error && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="notice-error" role="alert">
               <span>{error}</span>
             </div>
           )}
@@ -85,28 +84,28 @@ export default function DetectionPage() {
           <button
             onClick={handleDetect}
             disabled={!file || loading}
-            className="w-full py-2.5 px-4 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:bg-slate-300 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+            aria-busy={loading}
+            className="button-primary w-full"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ScanSearch className="w-4 h-4" />}
             {loading ? 'Running YOLOv8...' : 'Detect Underwater Objects'}
           </button>
-        </div>
+        </section>
 
-        <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-navy-900">Detection Output</h2>
+        <section className="surface-panel space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="section-title">Detection results</h2>
             {result && (
-              <div className="flex items-center gap-3 text-xs">
-                <span className="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 font-semibold">
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                <span className="rounded-full bg-teal-50 px-3 py-1 font-semibold text-teal-900">
                   {result.detection_count} Object(s)
                 </span>
                 <span className="text-slate-500">{result.processing_time_ms} ms</span>
                 <a
                   href={result.annotated_image_url}
                   download={`detected_${result.original_filename}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 text-white font-semibold hover:bg-teal-700"
+                  className="button-secondary"
                 >
-                  <Download className="w-3.5 h-3.5" /> Download Annotated
+                  Download annotated image
                 </a>
               </div>
             )}
@@ -114,28 +113,28 @@ export default function DetectionPage() {
 
           {result ? (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <p className="text-xs font-semibold text-slate-500 mb-1.5">Original Image</p>
+                  <p className="mb-2 text-sm font-medium text-slate-600">Original image</p>
                   <img
                     src={result.original_image_url}
                     alt="Original"
-                    className="w-full h-64 object-contain rounded-lg border border-slate-200 bg-slate-50"
+                    className="h-64 w-full rounded-lg border border-slate-200 bg-[#f7f9f7] object-contain"
                   />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-slate-500 mb-1.5">Annotated Detections</p>
+                  <p className="mb-2 text-sm font-medium text-slate-600">Detected objects</p>
                   <img
                     src={result.annotated_image_url}
                     alt="Annotated"
-                    className="w-full h-64 object-contain rounded-lg border border-slate-200 bg-slate-50"
+                    className="h-64 w-full rounded-lg border border-slate-200 bg-[#f7f9f7] object-contain"
                   />
                 </div>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left border-t border-slate-200 mt-2">
-                  <thead className="text-slate-500 bg-slate-50">
+                <table className="data-table">
+                  <thead>
                     <tr>
                       <th className="py-2 px-3">Class Label</th>
                       <th className="py-2 px-3">Confidence</th>
@@ -145,16 +144,16 @@ export default function DetectionPage() {
                   <tbody className="divide-y divide-slate-100">
                     {result.detections.length === 0 ? (
                       <tr>
-                        <td colSpan={3} className="py-4 text-center text-slate-400">
+                        <td colSpan={3} className="py-7 text-center text-slate-500">
                           No objects exceeded the {(conf * 100).toFixed(0)}% confidence threshold.
                         </td>
                       </tr>
                     ) : (
                       result.detections.map((d, idx) => (
                         <tr key={idx}>
-                          <td className="py-2 px-3 font-semibold text-navy-900">{d.class_name}</td>
-                          <td className="py-2 px-3">{(d.confidence * 100).toFixed(1)}%</td>
-                          <td className="py-2 px-3 font-mono text-slate-500">[{d.bbox.join(', ')}]</td>
+                          <td className="font-semibold text-slate-800">{d.class_name}</td>
+                          <td className="tabular-nums">{(d.confidence * 100).toFixed(1)}%</td>
+                          <td className="font-mono text-xs text-slate-500">[{d.bbox.join(', ')}]</td>
                         </tr>
                       ))
                     )}
@@ -163,19 +162,22 @@ export default function DetectionPage() {
               </div>
             </>
           ) : (
-            <div className="h-72 flex items-center justify-center text-sm text-slate-400">
+            <div className="flex min-h-72 items-center justify-center rounded-lg bg-[#f8faf8] px-6 text-center text-sm text-slate-500">
               Upload an underwater image and run detection to view bounding boxes and class scores.
             </div>
           )}
-        </div>
+        </section>
       </div>
 
       {/* Recent History */}
-      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5">
-        <h2 className="text-sm font-bold text-navy-900 mb-3">Recent Detection History</h2>
+      <section className="surface-panel">
+        <div className="mb-4">
+          <h2 className="section-title">Recent detection history</h2>
+          <p className="mt-1 text-sm text-slate-500">Your latest image analyses.</p>
+        </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
-            <thead className="bg-slate-50 text-slate-500">
+          <table className="data-table">
+            <thead>
               <tr>
                 <th className="py-2 px-3">File</th>
                 <th className="py-2 px-3">Objects</th>
@@ -185,19 +187,27 @@ export default function DetectionPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {history.map((h) => (
-                <tr key={h.id}>
-                  <td className="py-2 px-3 font-medium text-navy-900">{h.original_filename}</td>
-                  <td className="py-2 px-3">{h.detection_count}</td>
-                  <td className="py-2 px-3">{(h.detected_classes || []).join(', ') || 'None'}</td>
-                  <td className="py-2 px-3">{h.processing_duration_ms?.toFixed(1)} ms</td>
-                  <td className="py-2 px-3 text-slate-500">{h.model_version}</td>
+              {history.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-8 text-center text-slate-500">
+                    No detection history yet. Your analyzed images will appear here.
+                  </td>
                 </tr>
-              ))}
+              ) : (
+                history.map((h) => (
+                  <tr key={h.id}>
+                    <td className="font-medium text-slate-800">{h.original_filename}</td>
+                    <td>{h.detection_count}</td>
+                    <td>{(h.detected_classes || []).join(', ') || 'None'}</td>
+                    <td>{h.processing_duration_ms?.toFixed(1)} ms</td>
+                    <td className="text-slate-500">{h.model_version}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
+        </section>
       </div>
-    </div>
   )
 }

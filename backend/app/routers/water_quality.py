@@ -1,4 +1,4 @@
-"""Router for Module 4: Water Quality Prediction (Random Forest)."""
+"""Router for Module 3: Water Quality Prediction (Random Forest)."""
 
 from datetime import datetime, timezone
 import time
@@ -122,16 +122,3 @@ def get_water_quality_history(
         for r in rows
     ]
     return PaginatedResponse(items=items, total=total, page=page, page_size=page_size)
-
-
-@router.get("/metrics")
-def get_water_quality_metrics():
-    if model_registry.water_quality is None:
-        raise HTTPException(
-            status_code=503,
-            detail="Water quality Random Forest models are not loaded.",
-        )
-    return {
-        "metadata": model_registry.water_quality.metadata,
-        "metrics": model_registry.water_quality.metrics,
-    }

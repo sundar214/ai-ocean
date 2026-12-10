@@ -1,14 +1,9 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import DashboardLayout from './layouts/DashboardLayout'
 import OverviewPage from './pages/OverviewPage'
 import DetectionPage from './pages/DetectionPage'
-import CoralClassificationPage from './pages/CoralClassificationPage'
-import CoralDamagePage from './pages/CoralDamagePage'
+import CoralAnalysisPage from './pages/CoralAnalysisPage'
 import WaterQualityPage from './pages/WaterQualityPage'
-import OceanMapPage from './pages/OceanMapPage'
-import ModelPerformancePage from './pages/ModelPerformancePage'
-import HistoryPage from './pages/HistoryPage'
-import SettingsPage from './pages/SettingsPage'
 
 export default function App() {
   return (
@@ -17,13 +12,9 @@ export default function App() {
         <Route path="/" element={<DashboardLayout />}>
           <Route index element={<OverviewPage />} />
           <Route path="detection" element={<DetectionPage />} />
-          <Route path="coral" element={<CoralClassificationPage />} />
-          <Route path="damage" element={<CoralDamagePage />} />
+          <Route path="coral" element={<CoralAnalysisPage />} />
           <Route path="water-quality" element={<WaterQualityPage />} />
-          <Route path="ocean-map" element={<OceanMapPage />} />
-          <Route path="models" element={<ModelPerformancePage />} />
-          <Route path="history" element={<HistoryPage />} />
-          <Route path="settings" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </BrowserRouter>

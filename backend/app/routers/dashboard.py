@@ -63,48 +63,66 @@ def get_recent_activity(
 
 @router.get("/analytics")
 def get_dashboard_analytics(db: Session = Depends(get_db)):
-    # Underwater object class distribution
-    det_rows = db.query(UnderwaterDetectionHistory).order_by(desc(UnderwaterDetectionHistory.created_at)).limit(200).all()
+    det_rows = (
+        db.query(UnderwaterDetectionHistory)
+        .order_by(desc(UnderwaterDetectionHistory.created_at))
+        .limit(200)
+        .all()
+    )
     obj_counts = Counter()
     confidences = []
-    for r in det_rows:
-        for d in (r.detections or []):
-            obj_counts[d["class_name"]] += 1
-            confidences.append(d["confidence"])
+    for row in det_rows:
+        for detection in (row.detections or []):
+            obj_counts[detection["class_name"]] += 1
+            confidences.append(detection["confidence"])
 
-    # Coral classification distribution
-    coral_rows = db.query(CoralClassificationHistory).order_by(desc(CoralClassificationHistory.created_at)).limit(200).all()
-    coral_counts = Counter(r.predicted_class for r in coral_rows)
+    coral_rows = (
+        db.query(CoralClassificationHistory)
+        .order_by(desc(CoralClassificationHistory.created_at))
+        .limit(200)
+        .all()
+    )
+    coral_counts = Counter(row.predicted_class for row in coral_rows)
 
-    # Coral damage distribution
-    dmg_rows = db.query(CoralDamageHistory).order_by(desc(CoralDamageHistory.created_at)).limit(200).all()
-    damage_counts = Counter(r.predicted_category for r in dmg_rows)
+    damage_rows = (
+        db.query(CoralDamageHistory)
+        .order_by(desc(CoralDamageHistory.created_at))
+        .limit(200)
+        .all()
+    )
+    damage_counts = Counter(row.predicted_category for row in damage_rows)
 
-    # Recent water quality predictions
-    wq_rows = db.query(WaterQualityPrediction).order_by(desc(WaterQualityPrediction.created_at)).limit(20).all()
-    wq_series = [
+    water_quality_rows = (
+        db.query(WaterQualityPrediction)
+        .order_by(desc(WaterQualityPrediction.created_at))
+        .limit(20)
+        .all()
+    )
+    water_quality_series = [
         {
-            "id": r.id[:8],
-            "oxygen": r.predicted_oxygen,
-            "nitrate": r.predicted_nitrate,
-            "phosphate": r.predicted_phosphate,
-            "ph": r.predicted_ph,
-            "depth": r.depth,
-            "created_at": r.created_at.isoformat() if r.created_at else None,
+            "id": row.id[:8],
+            "oxygen": row.predicted_oxygen,
+            "nitrate": row.predicted_nitrate,
+            "phosphate": row.predicted_phosphate,
+            "ph": row.predicted_ph,
+            "depth": row.depth,
+            "created_at": row.created_at.isoformat() if row.created_at else None,
         }
-        for r in reversed(wq_rows)
+        for row in reversed(water_quality_rows)
     ]
 
     return {
         "underwater_object_distribution": [
-            {"name": k, "count": v} for k, v in obj_counts.most_common(12)
+            {"name": name, "count": count} for name, count in obj_counts.most_common(12)
         ],
         "coral_classification_distribution": [
-            {"name": k, "count": v} for k, v in coral_counts.items()
+            {"name": name, "count": count} for name, count in coral_counts.items()
         ],
         "coral_damage_distribution": [
-            {"name": k, "count": v} for k, v in damage_counts.items()
+            {"name": name, "count": count} for name, count in damage_counts.items()
         ],
-        "water_quality_recent_series": wq_series,
-        "avg_detection_confidence": round(sum(confidences) / len(confidences), 4) if confidences else None,
+        "water_quality_recent_series": water_quality_series,
+        "avg_detection_confidence": (
+            round(sum(confidences) / len(confidences), 4) if confidences else None
+        ),
     }

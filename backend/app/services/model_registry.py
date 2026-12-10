@@ -17,11 +17,9 @@ class ModelRegistry:
         self.coral_classifier: CoralClassifier | None = None
         self.coral_damage: CoralDamagePredictor | None = None
         self.water_quality: WaterQualityPredictor | None = None
-        self.errors: dict[str, str] = {}
 
     def load_all(self, models_dir: Path | None = None):
         base = models_dir or settings.MODELS_DIR
-        self.errors.clear()
 
         loaders = [
             ("object_detection", UnderwaterObjectDetector, base / "object_detection", "object_detector"),
@@ -36,32 +34,7 @@ class ModelRegistry:
                 logger.info("Loaded model [%s] from %s", key, path)
             except Exception as exc:
                 setattr(self, attr, None)
-                self.errors[key] = str(exc)
                 logger.warning("Failed to load model [%s]: %s", key, exc)
-
-    def status(self) -> dict:
-        return {
-            "object_detection": {
-                "loaded": self.object_detector is not None,
-                "metadata": self.object_detector.metadata if self.object_detector else None,
-                "error": self.errors.get("object_detection"),
-            },
-            "coral_classification": {
-                "loaded": self.coral_classifier is not None,
-                "metadata": self.coral_classifier.metadata if self.coral_classifier else None,
-                "error": self.errors.get("coral_classification"),
-            },
-            "coral_damage": {
-                "loaded": self.coral_damage is not None,
-                "metadata": self.coral_damage.metadata if self.coral_damage else None,
-                "error": self.errors.get("coral_damage"),
-            },
-            "water_quality": {
-                "loaded": self.water_quality is not None,
-                "metadata": self.water_quality.metadata if self.water_quality else None,
-                "error": self.errors.get("water_quality"),
-            },
-        }
 
 
 model_registry = ModelRegistry()

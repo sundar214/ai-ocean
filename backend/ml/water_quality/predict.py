@@ -13,16 +13,11 @@ class WaterQualityPredictor:
     def __init__(self, models_dir: Path):
         self.models_dir = Path(models_dir)
         meta_path = self.models_dir / "metadata.json"
-        metrics_path = self.models_dir / "metrics.json"
         if not meta_path.exists():
             raise FileNotFoundError(f"Water quality metadata not found at {meta_path}")
 
         with open(meta_path, encoding="utf-8") as f:
             self.metadata = json.load(f)
-        self.metrics = {}
-        if metrics_path.exists():
-            with open(metrics_path, encoding="utf-8") as f:
-                self.metrics = json.load(f)
 
         self.features = self.metadata["features"]
         self.targets = self.metadata["targets"]

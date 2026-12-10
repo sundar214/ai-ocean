@@ -1,18 +1,17 @@
-"""Router for Module 2: Coral Reef Classification (CNN)."""
+"""Coral classification endpoint used by Coral Reef Analysis."""
 
 from datetime import datetime, timezone
 import uuid
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
-from sqlalchemy import desc, func
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from backend.app.database import get_db
 from backend.app.models.db_models import ActivityLog, CoralClassificationHistory
-from backend.app.schemas.api_schemas import CoralClassifyResponse, PaginatedResponse
+from backend.app.schemas.api_schemas import CoralClassifyResponse
 from backend.app.services.model_registry import model_registry
 from backend.app.utils.file_validation import validate_and_save_temp_image
 
-router = APIRouter(prefix="/api/coral", tags=["Coral Classification"])
+router = APIRouter(prefix="/api/coral", tags=["Coral Reef Analysis"])
 
 
 @router.post("/classify", response_model=CoralClassifyResponse)
@@ -66,33 +65,3 @@ async def classify_coral(
         image_metadata=img_meta,
         created_at=datetime.now(timezone.utc),
     )
-
-
-@router.get("/history", response_model=PaginatedResponse)
-def get_coral_history(
-    page: int = Query(1, ge=1),
-    page_size: int = Query(15, ge=1, le=100),
-    db: Session = Depends(get_db),
-):
-    total = db.query(func.count(CoralClassificationHistory.id)).scalar() or 0
-    rows = (
-        db.query(CoralClassificationHistory)
-        .order_by(desc(CoralClassificationHistory.created_at))
-        .offset((page - 1) * page_size)
-        .limit(page_size)
-        .all()
-    )
-    items = [
-        {
-            "id": r.id,
-            "original_filename": r.original_filename,
-            "predicted_class": r.predicted_class,
-            "confidence": r.confidence,
-            "probabilities": r.probabilities,
-            "processing_duration_ms": r.processing_duration_ms,
-            "model_version": r.model_version,
-            "created_at": r.created_at.isoformat() if r.created_at else None,
-        }
-        for r in rows
-    ]
-    return PaginatedResponse(items=items, total=total, page=page, page_size=page_size)

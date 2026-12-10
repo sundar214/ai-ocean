@@ -1,11 +1,11 @@
 """Pytest suite for AI Ocean Intelligence FastAPI backend."""
 
-from pathlib import Path
 import io
 from fastapi.testclient import TestClient
 from PIL import Image
 
 from backend.app.main import app
+from backend.app.services.model_registry import model_registry
 
 
 def _make_test_image_bytes(fmt="JPEG") -> bytes:
@@ -15,17 +15,23 @@ def _make_test_image_bytes(fmt="JPEG") -> bytes:
     return buf.getvalue()
 
 
-def test_health_and_models_status():
+def test_removed_ui_endpoints_are_not_registered():
     with TestClient(app) as client:
-        r = client.get("/api/health")
-        assert r.status_code == 200
-        data = r.json()
-        assert "database_connected" in data
-        assert "models_loaded" in data
-
-        ms = client.get("/api/models/status")
-        assert ms.status_code == 200
-        assert "water_quality" in ms.json()
+        removed_endpoints = [
+            "/api/health",
+            "/api/models/status",
+            "/api/ocean/locations",
+            "/api/ocean/measurements",
+            "/api/coral/history",
+            "/api/damage/history",
+            "/api/water-quality/metrics",
+            "/api/dashboard/overview",
+            "/api/dashboard/recent-activity",
+            "/api/dashboard/analytics",
+        ]
+        for endpoint in removed_endpoints:
+            response = client.get(endpoint)
+            assert response.status_code == 404, endpoint
 
 
 def test_water_quality_predict_and_validation():
@@ -50,11 +56,6 @@ def test_water_quality_predict_and_validation():
         bad_payload = {**payload, "temperature": 999.0}
         r_bad = client.post("/api/water-quality/predict", json=bad_payload)
         assert r_bad.status_code == 422
-
-        # Metrics endpoint
-        r_met = client.get("/api/water-quality/metrics")
-        assert r_met.status_code == 200
-        assert "metrics" in r_met.json()
 
 
 def test_upload_validation_errors():
@@ -81,30 +82,11 @@ def test_upload_validation_errors():
         assert r_empty.status_code == 400
 
 
-def test_ocean_and_dashboard_endpoints():
-    with TestClient(app) as client:
-        r_loc = client.get("/api/ocean/locations?limit=10")
-        assert r_loc.status_code == 200
-        assert len(r_loc.json()["locations"]) > 0
-
-        r_meas = client.get("/api/ocean/measurements?limit=5")
-        assert r_meas.status_code == 200
-        assert len(r_meas.json()["measurements"]) > 0
-
-        r_ov = client.get("/api/dashboard/overview")
-        assert r_ov.status_code == 200
-        assert "total_water_quality" in r_ov.json()
-
-        r_an = client.get("/api/dashboard/analytics")
-        assert r_an.status_code == 200
-
-
 def test_vision_endpoints_if_loaded():
     with TestClient(app) as client:
-        status = client.get("/api/models/status").json()
         img_bytes = _make_test_image_bytes("JPEG")
 
-        if status["coral_classification"]["loaded"]:
+        if model_registry.coral_classifier is not None:
             r = client.post(
                 "/api/coral/classify",
                 files={"file": ("sample.jpg", img_bytes, "image/jpeg")},
@@ -112,7 +94,7 @@ def test_vision_endpoints_if_loaded():
             assert r.status_code == 200
             assert "predicted_class" in r.json()
 
-        if status["coral_damage"]["loaded"]:
+        if model_registry.coral_damage is not None:
             r = client.post(
                 "/api/damage/predict",
                 files={"file": ("sample.jpg", img_bytes, "image/jpeg")},
@@ -120,7 +102,7 @@ def test_vision_endpoints_if_loaded():
             assert r.status_code == 200
             assert "predicted_category" in r.json()
 
-        if status["object_detection"]["loaded"]:
+        if model_registry.object_detector is not None:
             r = client.post(
                 "/api/detection/predict",
                 files={"file": ("sample.jpg", img_bytes, "image/jpeg")},
